@@ -5,6 +5,14 @@ This is a native port of Lotus 1-2-3 Release 3 to Linux. There's an article docu
 
 ![Lotus 1-2-3 for Linux](https://lock.cmpxchg8b.com/img/123linux.png)
 
+## macOS and Cross-Platform (Container Wrapper)
+
+As Apple dropped 32-bit application support entirely on modern macOS, you can no longer run standard 32-bit x86 ELF applications natively.
+
+To solve this, we provide a cross-platform container wrapper that operates seamlessly. You can invoke it like a native CLI tool:
+
+    ./123-wrapper.sh
+
 ## Screenshots
 
 Here are some screenshots of Lotus 1-2-3 on Linux.
