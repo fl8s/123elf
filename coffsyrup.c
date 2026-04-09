@@ -257,13 +257,16 @@ int main(int argc, char **argv)
         // might be adding.
         relocs[i] = calloc(scn[i].s_nreloc + nmkrelocs, sizeof(RELOC));
 
+        // Read in all the relocations.
+        if (scn[i].s_nreloc > 0) {
+            if (fread(relocs[i], sizeof(RELOC), scn[i].s_nreloc, infile) != scn[i].s_nreloc) {
+                err(EXIT_FAILURE, "Failed to read in relocations for section %d", i);
+            }
+        }
+
         for (int r = 0; r < scn[i].s_nreloc; r++) {
             const char *symname;
             RELOC *rel = &relocs[i][r];
-
-            if (fread(rel, sizeof *rel, 1, infile) != 1) {
-                err(EXIT_FAILURE, "Failed to read in relocation %u/%u", r, scn[i].s_nreloc);
-            }
 
             //fprintf(stdout, "[%02u].r_vaddr     %8x /* address of relocation */\n", r, rel.r_vaddr);
             //fprintf(stdout, "[%02u].r_symndx    %8x /* symbol we're adjusting for */\n", r, rel.r_symndx);
@@ -373,12 +376,14 @@ int main(int argc, char **argv)
         // Allocate space to store them.
         lines[i] = calloc(scn[i].s_nlnno, sizeof(LINENO));
 
+        if (scn[i].s_nlnno > 0) {
+            if (fread(lines[i], sizeof(LINENO), scn[i].s_nlnno, infile) != scn[i].s_nlnno) {
+                err(EXIT_FAILURE, "Failed to read in line numbers for section %d", i);
+            }
+        }
+
         for (int l = 0; l < scn[i].s_nlnno; l++) {
             LINENO *lin = &lines[i][l];
-
-            if (fread(lin, sizeof *lin, 1, infile) != 1) {
-                err(EXIT_FAILURE, "Failed to read in line number %u/%u", l, scn[i].s_nlnno);
-            }
 
             if (lin->l_lnno == 0) {
                 if (lin->l_addr.l_symndx > hdr.f_nsyms) {
