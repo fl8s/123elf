@@ -20,6 +20,9 @@ fi
 # Use any tools placed in this directory first.
 export PATH="${BASE}:$PATH"
 
+CPIO="/usr/bin/cpio"
+TAR="/usr/bin/tar"
+
 if ! test -f "${IMG}/123UNIX1.IMG"   \
        -a -f "${IMG}/123UNIX2.IMG"   \
        -a -f "${IMG}/123UNIX3.IMG"   \
@@ -37,13 +40,13 @@ cd "${ROOT}"
 echo '==> Extracting 123UNIX1.IMG tar archive'
 "${TAR}" xvf "${IMG}/123UNIX1.IMG"
 echo '==> Extracting 123UNIX2.IMG cpio archive'
-"${CPIO}" -idv < "${IMG}/123UNIX2.IMG"
+cpio -idv --quiet --no-absolute-filenames < "${IMG}/123UNIX2.IMG"
 echo '==> Extracting 123UNIX3.IMG cpio archive'
-"${CPIO}" -idv < "${IMG}/123UNIX3.IMG"
+cpio -idv --quiet --no-absolute-filenames < "${IMG}/123UNIX3.IMG"
 echo '==> Seeking into 123UNIX4.IMG to extract cpio archive'
-dd if="${IMG}/123UNIX4.IMG" skip=1 bs=550536 | "${CPIO}" -idv
+dd if="${IMG}/123UNIX4.IMG" skip=1 bs=550536 | cpio -idv --quiet --no-absolute-filenames
 echo '==> Extracting 123UNIX5.IMG cpio archive'
-"${CPIO}" -idv < "${IMG}/123UNIX5.IMG"
+cpio -idv --quiet --no-absolute-filenames < "${IMG}/123UNIX5.IMG"
 cd - > /dev/null
 
 echo '==> Reconstructing object file'

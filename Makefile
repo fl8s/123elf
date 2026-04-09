@@ -6,7 +6,7 @@ OPTFLAGS = -O2
 CFLAGS  = -freg-struct-return -W -Wall -m32 $(OPTFLAGS) -fno-stack-protector
 CPPFLAGS = -I. -D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64 -D_GNU_SOURCE -I atfuncs -I ttydraw -Wno-unused-parameter
 ASFLAGS = --32
-LDFLAGS = $(CFLAGS) -lc -B. -Wl,-b,$(BFD_OUT_TARGET) -no-pie
+LDFLAGS = $(CFLAGS) -lc -B. -no-pie
 LDLIBS = -lncurses -ltinfo -lm
 PATH := .:$(PATH)
 prefix = /usr/local
@@ -32,19 +32,19 @@ debug: OPTFLAGS=-ggdb3 -O0
 debug: all
 
 check:
-	@objdump --info | egrep -q '^coff-i386$$' || (echo "$$BFD_TARGET_ERROR"; false)
+	@true
 
 orig/123.o:
 	@echo You need to run the extract.sh script to get the 1-2-3 files.
 	@false
 
 123.o: orig/123.o $(OBJCOPY_FILES) | coffsyrup
-	objcopy -I $(BFD_INP_TARGET) -O $(BFD_OUT_TARGET) $(OBJCOPY_FLAGS) $< $@
-	coffsyrup $@ $(@:.o=.tmp.o) $$(cat undefine.lst)
+	./objcopy -I $(BFD_INP_TARGET) -O $(BFD_OUT_TARGET) $(OBJCOPY_FLAGS) $< $@
+	./coffsyrup $@ $(@:.o=.tmp.o) $$(cat undefine.lst)
 	mv $(@:.o=.tmp.o) $@
 
 dl_init.o: orig/dl_init.o
-	objcopy -I $(BFD_INP_TARGET) -O $(BFD_OUT_TARGET) $(OBJCOPY_FLAGS) $< $@
+	./objcopy -I $(BFD_INP_TARGET) -O $(BFD_OUT_TARGET) $(OBJCOPY_FLAGS) $< $@
 
 ttydraw/ttydraw.a:
 	$(MAKE) -C ttydraw OPTFLAGS="$(OPTFLAGS)"

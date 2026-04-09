@@ -58,12 +58,16 @@ int __unix_ioctl(int fd, unsigned long request, struct unixtermios *argp)
     // few features. It wasnts to enable and disable "raw" mode, and change
     // VTIME and VMIN.
     switch (request) {
+#ifdef TCSETSW
         case TCSETSW:
             // Choose the right action.
             action = TCSADRAIN;
 
             // fallthrough
+#endif
+#ifdef TCSETS
         case TCSETS:
+#endif
             // Fetch current attributes.
             if (tcgetattr(fd, &tio) != 0) {
                 err(EXIT_FAILURE, "Failed to translate ioctl() to tcgetattr()");
@@ -79,7 +83,14 @@ int __unix_ioctl(int fd, unsigned long request, struct unixtermios *argp)
             }
 
             return 0;
+#ifdef TCGETS
         case TCGETS:
+#endif
+#ifndef TCGETS
+#ifdef TIOCGETA
+        case TIOCGETA:
+#endif
+#endif
             // Fetch real attributes.
             if (tcgetattr(fd, &tio) != 0) {
                 err(EXIT_FAILURE, "Failed to translate ioctl() to tcgetattr()");
@@ -232,9 +243,15 @@ static int translate_linux_stat(const struct stat *linuxstat, struct unixstat *u
     unixstat->st_gid = linuxstat->st_gid;
     unixstat->st_rdev = linuxstat->st_rdev;
     unixstat->st_size = linuxstat->st_size;
+#ifdef __APPLE__
+    unixstat->st_uatime =  linuxstat->st_atimespec.tv_sec;
+    unixstat->st_umtime =  linuxstat->st_mtimespec.tv_sec;
+    unixstat->st_uctime =  linuxstat->st_ctimespec.tv_sec;
+#else
     unixstat->st_uatime =  linuxstat->st_atim.tv_sec;
     unixstat->st_umtime =  linuxstat->st_mtim.tv_sec;
     unixstat->st_uctime =  linuxstat->st_ctim.tv_sec;
+#endif
 
     // The MSB of st_dev is queried by file_is_local()
     unixstat->st_dev &= ~0x8000;
